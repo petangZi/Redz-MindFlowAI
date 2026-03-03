@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowMind — AI by RedzFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #c0392b;
+  --red-b: #e74c3c;
+  --red-glow: rgba(231,76,60,.35);
+  --gold: #f39c12;
+  --green: #2ecc71;
+  --blue: #3498db;
+  --bg: #050507;
+  --d2: #0a0a0f;
+  --d3: #0f0f18;
+  --d4: #141420;
+  --d5: #1a1a28;
+  --text: #f0edf8;
+  --dim: #8a8a9a;
+  --muted: #404050;
+  --fd: 'Syne', sans-serif;
+  --fb: 'DM Sans', sans-serif;
+  --fm: 'DM Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--fb);
+  overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: .4;
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px 60px;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Orbs */
+.hero::before, .hero::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+.hero::before {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(192,57,43,.18) 0%, transparent 70%);
+  top: -100px; left: 50%;
+  transform: translateX(-50%);
+  animation: pulse 6s ease-in-out infinite;
+}
+.hero::after {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(52,152,219,.08) 0%, transparent 70%);
+  bottom: 0; right: 10%;
+  animation: pulse 8s ease-in-out infinite reverse;
+}
+@keyframes pulse { 0%,100%{opacity:.6;transform:translateX(-50%) scale(1)} 50%{opacity:1;transform:translateX(-50%) scale(1.1)} }
+
+/* Grid lines */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(192,57,43,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(192,57,43,.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black, transparent);
+}
+
+.hero-inner { position: relative; z-index: 2; max-width: 860px; }
+
+/* Logo */
+.logo-wrap {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 32px;
+}
+.logo-img {
+  width: 72px; height: 72px;
+  border-radius: 18px;
+  object-fit: cover;
+  border: 1px solid rgba(192,57,43,.3);
+  box-shadow: 0 0 40px rgba(231,76,60,.3), 0 0 0 1px rgba(192,57,43,.15);
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.logo-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 26px;
+  border: 1px solid rgba(192,57,43,.15);
+  animation: spin-ring 12s linear infinite;
+}
+@keyframes spin-ring { to{transform:rotate(360deg)} }
+
+/* Badge */
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  background: rgba(192,57,43,.08);
+  border: 1px solid rgba(192,57,43,.25);
+  border-radius: 999px;
+  font-family: var(--fd);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--red-b);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.badge-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--red-b);
+  box-shadow: 0 0 6px var(--red-b);
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* Headline */
+.hero-title {
+  font-family: var(--fd);
+  font-size: clamp(42px, 8vw, 88px);
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -3px;
+  margin-bottom: 20px;
+}
+.hero-title .line1 { display: block; color: var(--text); }
+.hero-title .line2 {
+  display: block;
+  background: linear-gradient(135deg, var(--red-b) 0%, #ff6b6b 50%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: clamp(14px, 2vw, 17px);
+  color: var(--dim);
+  max-width: 520px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+.hero-sub span { color: var(--text); font-weight: 600; }
+
+/* CTA */
+.cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 64px; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--fd);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 999px;
+  transition: .2s;
+  box-shadow: 0 8px 32px rgba(192,57,43,.3);
+}
+.btn-primary:hover { background: var(--red-b); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(231,76,60,.4); }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px;
+  background: transparent;
+  color: var(--dim);
+  font-family: var(--fd);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.08);
+  transition: .2s;
+}
+.btn-ghost:hover { border-color: rgba(192,57,43,.3); color: var(--text); }
+
+/* Stats */
+.stat-strip {
+  display: flex;
+  gap: 0;
+  border: 1px solid rgba(192,57,43,.1);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--d2);
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto;
+}
+.stat-item {
+  flex: 1;
+  padding: 18px 20px;
+  text-align: center;
+  border-right: 1px solid rgba(192,57,43,.08);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-family: var(--fd);
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--red-b);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-family: var(--fd);
+}
+
+/* ── SECTION SHARED ── */
+section { position: relative; z-index: 1; }
+.section-wrap { max-width: 1000px; margin: 0 auto; padding: 100px 24px; }
+.section-tag {
+  font-family: var(--fm);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--red-b);
+  margin-bottom: 12px;
+}
+.section-title {
+  font-family: var(--fd);
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  line-height: 1.05;
+  margin-bottom: 16px;
+}
+.section-title span { color: var(--red-b); }
+.section-sub {
+  font-size: 15px;
+  color: var(--dim);
+  max-width: 480px;
+  line-height: 1.7;
+}
+
+/* ── ROUTING VIZ ── */
+.routing-section { background: var(--d2); }
+.routing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+  margin-top: 56px;
+}
+.routing-diagram {
+  background: var(--d3);
+  border: 1px solid rgba(192,57,43,.1);
+  border-radius: 16px;
+  padding: 28px;
+  font-family: var(--fm);
+}
+.rd-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 0;
+}
+.rd-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding-left: 15px;
+  margin: 4px 0;
+}
+.rd-line { width: 1px; height: 20px; background: linear-gradient(to bottom, rgba(192,57,43,.4), rgba(192,57,43,.1)); }
+.rd-num {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: rgba(192,57,43,.1);
+  border: 1px solid rgba(192,57,43,.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--red-b);
+  flex-shrink: 0;
+}
+.rd-text { padding-top: 5px; }
+.rd-title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.rd-desc { font-size: 11px; color: var(--dim); font-family: var(--fb); }
+.rd-type-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(192,57,43,.08);
+}
+.type-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-family: var(--fd);
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+.tc-vision { background: rgba(52,152,219,.1); color: var(--blue); border: 1px solid rgba(52,152,219,.25); }
+.tc-code { background: rgba(46,204,113,.1); color: var(--green); border: 1px solid rgba(46,204,113,.25); }
+.tc-reason { background: rgba(155,89,182,.1); color: #9b59b6; border: 1px solid rgba(155,89,182,.25); }
+.tc-doc { background: rgba(243,156,18,.1); color: var(--gold); border: 1px solid rgba(243,156,18,.25); }
+.tc-gen { background: rgba(192,57,43,.1); color: var(--red-b); border: 1px solid rgba(192,57,43,.25); }
+
+.provider-list { display: flex; flex-direction: column; gap: 10px; }
+.provider-card {
+  background: var(--d3);
+  border: 1px solid rgba(192,57,43,.07);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: .2s;
+}
+.provider-card:hover { border-color: rgba(192,57,43,.2); }
+.provider-icon { font-size: 22px; }
+.provider-info { flex: 1; }
+.provider-name { font-family: var(--fd); font-size: 12px; font-weight: 800; margin-bottom: 2px; }
+.provider-models { font-family: var(--fm); font-size: 10px; color: var(--dim); }
+.provider-badge {
+  font-size: 9px;
+  font-family: var(--fd);
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.pb-fast { background: rgba(46,204,113,.1); color: var(--green); border: 1px solid rgba(46,204,113,.2); }
+.pb-vision { background: rgba(52,152,219,.1); color: var(--blue); border: 1px solid rgba(52,152,219,.2); }
+.pb-free { background: rgba(243,156,18,.1); color: var(--gold); border: 1px solid rgba(243,156,18,.2); }
+
+/* ── MODELS ── */
+.models-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 56px;
+}
+.model-card {
+  background: var(--d2);
+  border: 1px solid rgba(192,57,43,.08);
+  border-radius: 16px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: .3s;
+}
+.model-card:hover {
+  border-color: rgba(192,57,43,.25);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,.4);
+}
+.model-card.flagship {
+  border-color: rgba(192,57,43,.2);
+  background: linear-gradient(135deg, var(--d2), rgba(192,57,43,.04));
+}
+.model-card.flagship::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--red-b), transparent);
+}
+.model-tag {
+  font-size: 9px;
+  font-family: var(--fd);
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+  display: inline-block;
+}
+.mt-light { background: rgba(46,204,113,.1); color: var(--green); border: 1px solid rgba(46,204,113,.2); }
+.mt-flagship { background: rgba(231,76,60,.1); color: var(--red-b); border: 1px solid rgba(231,76,60,.2); }
+.mt-pro { background: rgba(155,89,182,.1); color: #9b59b6; border: 1px solid rgba(155,89,182,.2); }
+.model-name {
+  font-family: var(--fd);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.model-engine {
+  font-family: var(--fm);
+  font-size: 10px;
+  color: var(--dim);
+  margin-bottom: 14px;
+}
+.model-desc {
+  font-size: 12.5px;
+  color: var(--dim);
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+.model-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.model-perk {
+  font-size: 11px;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.model-perk::before { content: '→'; color: var(--red-b); font-weight: 700; }
+.model-tier {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(192,57,43,.07);
+  font-size: 10px;
+  color: var(--muted);
+  font-family: var(--fm);
+}
+
+/* ── FEATURES GRID ── */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin-top: 56px;
+}
+.feat-card {
+  background: var(--d2);
+  border: 1px solid rgba(192,57,43,.07);
+  border-radius: 14px;
+  padding: 22px;
+  transition: .25s;
+}
+.feat-card:hover { border-color: rgba(192,57,43,.2); background: var(--d3); }
+.feat-icon { font-size: 28px; margin-bottom: 12px; }
+.feat-title {
+  font-family: var(--fd);
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  letter-spacing: .5px;
+}
+.feat-desc { font-size: 12.5px; color: var(--dim); line-height: 1.7; }
+
+/* ── TIER TABLE ── */
+.tier-section { background: var(--d2); }
+.tier-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 56px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(192,57,43,.1);
+}
+.tier-table th {
+  background: rgba(192,57,43,.08);
+  padding: 16px 20px;
+  text-align: left;
+  font-family: var(--fd);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--dim);
+  border-bottom: 1px solid rgba(192,57,43,.1);
+}
+.tier-table td {
+  padding: 16px 20px;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(192,57,43,.05);
+  vertical-align: middle;
+}
+.tier-table tr:last-child td { border-bottom: none; }
+.tier-table tr:hover td { background: rgba(192,57,43,.03); }
+.tier-name {
+  font-family: var(--fd);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+.tn-free { color: var(--dim); }
+.tn-saint { color: var(--gold); }
+.tn-viscount { color: #9b59b6; }
+.tn-admin { color: var(--red-b); }
+.tier-price {
+  font-family: var(--fd);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--red-b);
+}
+.check { color: var(--green); font-weight: 700; }
+.cross { color: var(--muted); }
+
+/* ── API SECTION ── */
+.api-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: start;
+  margin-top: 56px;
+}
+.code-block {
+  background: var(--d3);
+  border: 1px solid rgba(192,57,43,.12);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.cb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(192,57,43,.06);
+  border-bottom: 1px solid rgba(192,57,43,.1);
+}
+.cb-lang {
+  font-family: var(--fm);
+  font-size: 10px;
+  color: var(--red-b);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.cb-dots { display: flex; gap: 5px; }
+.cb-dot { width: 8px; height: 8px; border-radius: 50%; }
+.cb-dot:nth-child(1) { background: #ff5f57; }
+.cb-dot:nth-child(2) { background: #febc2e; }
+.cb-dot:nth-child(3) { background: #28c840; }
+.cb-body {
+  padding: 20px;
+  font-family: var(--fm);
+  font-size: 12px;
+  line-height: 1.7;
+  color: #b0b0c0;
+  overflow-x: auto;
+}
+.cb-body .kw { color: var(--red-b); }
+.cb-body .str { color: var(--green); }
+.cb-body .key { color: var(--blue); }
+.cb-body .cm { color: var(--muted); font-style: italic; }
+.cb-body .num { color: var(--gold); }
+
+.api-features { display: flex; flex-direction: column; gap: 14px; }
+.api-feat {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--d3);
+  border: 1px solid rgba(192,57,43,.07);
+  border-radius: 10px;
+}
+.api-feat-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.api-feat-title { font-family: var(--fd); font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+.api-feat-desc { font-size: 11.5px; color: var(--dim); line-height: 1.6; }
+
+/* ── ROADMAP ── */
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 56px;
+}
+.roadmap-col { }
+.roadmap-col-title {
+  font-family: var(--fd);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(192,57,43,.1);
+}
+.done-title { color: var(--green); }
+.soon-title { color: var(--gold); }
+.roadmap-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+}
+.ri-done { color: var(--dim); }
+.ri-done .ri-icon { color: var(--green); }
+.ri-soon { color: var(--dim); }
+.ri-soon .ri-icon { color: var(--gold); }
+
+/* ── QUOTE ── */
+.quote-section {
+  text-align: center;
+  padding: 100px 24px;
+  background: var(--d2);
+  position: relative;
+  overflow: hidden;
+}
+.quote-section::before {
+  content: '"';
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--fd);
+  font-size: 300px;
+  font-weight: 900;
+  color: rgba(192,57,43,.04);
+  line-height: 1;
+  pointer-events: none;
+}
+.quote-text {
+  font-family: var(--fd);
+  font-size: clamp(20px, 4vw, 36px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  max-width: 700px;
+  margin: 0 auto 20px;
+  position: relative;
+  z-index: 1;
+}
+.quote-text span { color: var(--red-b); }
+.quote-author {
+  font-family: var(--fm);
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid rgba(192,57,43,.08);
+  padding: 40px 24px;
+  text-align: center;
+}
+.footer-logo {
+  font-family: var(--fd);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.footer-logo span { color: var(--red-b); }
+.footer-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+.footer-links { display: flex; gap: 20px; justify-content: center; margin-bottom: 20px; }
+.footer-links a { font-size: 12px; color: var(--muted); text-decoration: none; font-family: var(--fd); letter-spacing: .5px; transition: color .2s; }
+.footer-links a:hover { color: var(--red-b); }
+.footer-copy { font-family: var(--fm); font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+
+/* ── NAVBAR ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(5,5,7,.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(192,57,43,.06);
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.nav-logo img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
+.nav-logo-text {
+  font-family: var(--fd);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+.nav-logo-text span { color: var(--red-b); }
+.nav-links { display: flex; gap: 4px; align-items: center; }
+.nav-link {
+  font-family: var(--fd);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  color: var(--dim);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: .2s;
+}
+.nav-link:hover { color: var(--text); background: rgba(255,255,255,.04); }
+.nav-cta {
+  padding: 7px 16px;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--fd);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 999px;
+  transition: .2s;
+}
+.nav-cta:hover { background: var(--red-b); }
+
+/* ── ANIMATIONS ── */
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .routing-grid, .api-grid, .roadmap-grid { grid-template-columns: 1fr; }
+  .models-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .stat-strip { flex-direction: column; }
+  .stat-item { border-right: none; border-bottom: 1px solid rgba(192,57,43,.08); }
+  .stat-item:last-child { border-bottom: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <img src="https://image2url.com/r2/default/images/1771828294955-7f48f134-bdf1-4baf-8658-7623993495f7.jpg" alt="FlowMind">
+    <span class="nav-logo-text">Flow<span>Mind</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="#fitur" class="nav-link">Fitur</a>
+    <a href="#model" class="nav-link">Model</a>
+    <a href="#routing" class="nav-link">Routing</a>
+    <a href="#api" class="nav-link">API</a>
+    <a href="#tier" class="nav-link">Paket</a>
+  </div>
+  <a href="https://flowmind.netlify.app" class="nav-cta">Coba Sekarang →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="logo-wrap">
+      <img src="https://image2url.com/r2/default/images/1771828294955-7f48f134-bdf1-4baf-8658-7623993495f7.jpg" alt="FlowMind" class="logo-img">
+      <div class="logo-ring"></div>
+    </div>
+
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      RedzFlow · CFT 2026 · v3.1
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line1">AI yang</span>
+      <span class="line2">Beneran Ngerti</span>
+    </h1>
+
+    <p class="hero-sub">
+      <span>FlowMind</span> bukan sekadar chatbot. Ini AI wrapper dengan smart routing engine yang ngirim setiap request ke model yang paling tepat — otomatis, cepat, dan gratis buat semua orang.
+    </p>
+
+    <div class="cta-row">
+      <a href="https://flowmind.netlify.app" class="btn-primary">🚀 Gas Sekarang</a>
+      <a href="https://flowmind.netlify.app/dev.html" class="btn-ghost">🔑 Developer API →</a>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat-item">
+        <div class="stat-num">3</div>
+        <div class="stat-label">AI Models</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3+</div>
+        <div class="stat-label">Providers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Request Types</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Fallback Layer</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODELS -->
+<section id="model">
+  <div class="section-wrap">
+    <div class="fade-in">
+      <div class="section-tag">// LINE-UP MODEL</div>
+      <h2 class="section-title">Tiga model.<br><span>Satu tujuan.</span></h2>
+      <p class="section-sub">Tiap model punya kepribadian dan spesialisasi berbeda. Lo yang milih, FlowMind yang eksekusi.</p>
+    </div>
+
+    <div class="models-grid fade-in">
+      <div class="model-card">
+        <span class="model-tag mt-light">⚡ RINGAN</span>
+        <div class="model-name">FLOWMIND-300B</div>
+        <div class="model-engine">Engine: Gemini 2.5 Flash Lite</div>
+        <div class="model-desc">Model entry-level yang gak main-main. Cepet, efisien, dan cukup pintar buat Q&A sehari-hari tanpa bikin nunggu lama.</div>
+        <div class="model-perks">
+          <div class="model-perk">Respons instan</div>
+          <div class="model-perk">Hemat resource</div>
+          <div class="model-perk">Cocok untuk chat harian</div>
+        </div>
+        <div class="model-tier">✓ Tersedia untuk semua tier</div>
+      </div>
+
+      <div class="model-card flagship">
+        <span class="model-tag mt-flagship">🔥 FLAGSHIP</span>
+        <div class="model-name">FLOWMIND-590B</div>
+        <div class="model-engine">Engine: Gemini 2.5 Flash</div>
+        <div class="model-desc">Model utama RedzFlow. Support upload file, gambar, PDF — langsung dianalisis. Deep thinking aktif otomatis untuk request kompleks.</div>
+        <div class="model-perks">
+          <div class="model-perk">Upload file & gambar</div>
+          <div class="model-perk">Deep thinking otomatis</div>
+          <div class="model-perk">Streaming typewriter</div>
+        </div>
+        <div class="model-tier">✓ Tersedia untuk semua tier · Recommended</div>
+      </div>
+
+      <div class="model-card">
+        <span class="model-tag mt-pro">✨ TOP-TIER</span>
+        <div class="model-name">FLOWMIND-PRO</div>
+        <div class="model-engine">Engine: Gemini 2.5 Pro</div>
+        <div class="model-desc">Model paling advanced. Chain-of-thought penuh, architectural thinking untuk coding, pattern recognition untuk analisis mendalam.</div>
+        <div class="model-perks">
+          <div class="model-perk">Reasoning paling dalam</div>
+          <div class="model-perk">Expert-level coding</div>
+          <div class="model-perk">Full chain-of-thought</div>
+        </div>
+        <div class="model-tier">◆ Viscount & Admin only</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROUTING -->
+<section id="routing" class="routing-section">
+  <div class="section-wrap">
+    <div class="fade-in">
+      <div class="section-tag">// SMART ROUTING ENGINE</div>
+      <h2 class="section-title">Request yang tepat.<br><span>Provider yang tepat.</span></h2>
+      <p class="section-sub">Di balik layar, ada routing engine yang analisis setiap request dan milih provider terbaik secara otomatis.</p>
+    </div>
+
+    <div class="routing-grid fade-in">
+      <div class="routing-diagram">
+        <div class="rd-step">
+          <div class="rd-num">1</div>
+          <div class="rd-text">
+            <div class="rd-title">Request masuk</div>
+            <div class="rd-desc">Pesan user dibaca, termasuk file attachment</div>
+          </div>
+        </div>
+        <div class="rd-connector"><div class="rd-line"></div></div>
+        <div class="rd-step">
+          <div class="rd-num">2</div>
+          <div class="rd-text">
+            <div class="rd-title">detectRequestType()</div>
+            <div class="rd-desc">Analisis keyword, panjang teks, dan tipe file</div>
+          </div>
+        </div>
+        <div class="rd-connector"><div class="rd-line"></div></div>
+        <div class="rd-step">
+          <div class="rd-num">3</div>
+          <div class="rd-text">
+            <div class="rd-title">Sort provider pool</div>
+            <div class="rd-desc">Provider yang support request type ini diprioritaskan</div>
+          </div>
+        </div>
+        <div class="rd-connector"><div class="rd-line"></div></div>
+        <div class="rd-step">
+          <div class="rd-num">4</div>
+          <div class="rd-text">
+            <div class="rd-title">Circuit breaker check</div>
+            <div class="rd-desc">Provider yang 429/503 di-skip, cooldown 5 menit</div>
+          </div>
+        </div>
+        <div class="rd-connector"><div class="rd-line"></div></div>
+        <div class="rd-step">
+          <div class="rd-num">5</div>
+          <div class="rd-text">
+            <div class="rd-title">Execute & fallback</div>
+            <div class="rd-desc">Kalau gagal → otomatis ke provider berikutnya</div>
+          </div>
+        </div>
+        <div class="rd-type-chips">
+          <span class="type-chip tc-vision">👁 vision</span>
+          <span class="type-chip tc-doc">📄 document</span>
+          <span class="type-chip tc-code">💻 coding</span>
+          <span class="type-chip tc-reason">🧠 reasoning</span>
+          <span class="type-chip tc-gen">💬 general</span>
+        </div>
+      </div>
+
+      <div class="provider-list">
+        <div class="provider-card">
+          <div class="provider-icon">⚡</div>
+          <div class="provider-info">
+            <div class="provider-name">Groq</div>
+            <div class="provider-models">Kimi K2 · Qwen3-32B</div>
+          </div>
+          <span class="provider-badge pb-fast">TERCEPAT</span>
+        </div>
+        <div class="provider-card">
+          <div class="provider-icon">🌟</div>
+          <div class="provider-info">
+            <div class="provider-name">Google Gemini</div>
+            <div class="provider-models">Flash · Flash Lite · Pro</div>
+          </div>
+          <span class="provider-badge pb-vision">VISION</span>
+        </div>
+        <div class="provider-card">
+          <div class="provider-icon">🔀</div>
+          <div class="provider-info">
+            <div class="provider-name">OpenRouter</div>
+            <div class="provider-models">openrouter/auto — auto-select terbaik</div>
+          </div>
+          <span class="provider-badge pb-free">FALLBACK</span>
+        </div>
+        <div style="padding: 14px 16px; background: rgba(192,57,43,.04); border: 1px dashed rgba(192,57,43,.15); border-radius: 12px; font-size: 12px; color: var(--dim); line-height: 1.6;">
+          💡 <strong style="color: var(--text)">Kalau Groq rate limit?</strong> Auto-switch ke Gemini. Kalau Gemini juga down? OpenRouter langsung nyalain model gratis terbaik yang available.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="fitur">
+  <div class="section-wrap">
+    <div class="fade-in">
+      <div class="section-tag">// FITUR LENGKAP</div>
+      <h2 class="section-title">Bukan cuma<br><span>chatbot biasa.</span></h2>
+    </div>
+
+    <div class="features-grid fade-in">
+      <div class="feat-card">
+        <div class="feat-icon">📁</div>
+        <div class="feat-title">File & Image Upload</div>
+        <div class="feat-desc">Upload gambar, PDF, atau file kode — langsung dianalisis AI. Multiple file sekaligus, max 20MB per file.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🧠</div>
+        <div class="feat-title">Deep Thinking Mode</div>
+        <div class="feat-desc">Aktif otomatis untuk request kompleks. AI tunjukkan proses berpikirnya step-by-step sebelum jawab.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⌨️</div>
+        <div class="feat-title">Streaming Typewriter</div>
+        <div class="feat-desc">Jawaban muncul karakter per karakter seperti ChatGPT. Adaptive speed — teks cepat, code block instan.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📝</div>
+        <div class="feat-title">Markdown Rendering</div>
+        <div class="feat-desc">Code block dengan tombol copy, tabel, list, blockquote, heading — semua dirender bersih langsung di chat.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">💾</div>
+        <div class="feat-title">Chat History</div>
+        <div class="feat-desc">Semua percakapan tersimpan per user. Load session lama kapan saja, context tetap terjaga penuh.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🎭</div>
+        <div class="feat-title">Custom Persona</div>
+        <div class="feat-desc">Set nama panggilan dan instruksi personal. AI akan selalu manggil lo dengan nama yang lo mau.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔑</div>
+        <div class="feat-title">Public API</div>
+        <div class="feat-desc">Format OpenAI-compatible. Daftar gratis, langsung dapet API key, bisa dipakai di project lo sendiri.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🛡️</div>
+        <div class="feat-title">Auth & Security</div>
+        <div class="feat-desc">Supabase Auth dengan email verification. Session persisten, realtime sync, RLS di level database.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- API -->
+<section id="api" style="background: var(--d2);">
+  <div class="section-wrap">
+    <div class="fade-in">
+      <div class="section-tag">// PUBLIC API</div>
+      <h2 class="section-title">Integrate.<br><span>Build. Deploy.</span></h2>
+      <p class="section-sub">FlowMind API siap dipakai di project lo. OpenAI-compatible format — ganti base URL, selesai.</p>
+    </div>
+
+    <div class="api-grid fade-in">
+      <div class="code-block">
+        <div class="cb-header">
+          <span class="cb-lang">JavaScript</span>
+          <div class="cb-dots"><div class="cb-dot"></div><div class="cb-dot"></div><div class="cb-dot"></div></div>
+        </div>
+        <div class="cb-body">
+<span class="cm">// Daftar di /dev.html → dapet API key</span><br>
+<span class="kw">const</span> <span class="key">res</span> = <span class="kw">await</span> fetch(<span class="str">"https://flowmind.netlify.app/api/v1/chat"</span>, {<br>
+&nbsp;&nbsp;<span class="key">method</span>: <span class="str">"POST"</span>,<br>
+&nbsp;&nbsp;<span class="key">headers</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"Authorization"</span>: <span class="str">"Bearer rzfm-your-key"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"Content-Type"</span>: <span class="str">"application/json"</span><br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<span class="key">body</span>: JSON.stringify({<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">messages</span>: [{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">role</span>: <span class="str">"user"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">content</span>: <span class="str">"Halo FlowMind!"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}]<br>
+&nbsp;&nbsp;})<br>
+});<br><br>
+<span class="kw">const</span> <span class="key">data</span> = <span class="kw">await</span> res.json();<br>
+console.log(data.<span class="key">choices</span>[<span class="num">0</span>].<span class="key">message</span>.<span class="key">content</span>);<br><br>
+<span class="cm">// Response:</span><br>
+<span class="cm">// { id, model, choices, usage, powered_by }</span>
+        </div>
+      </div>
+
+      <div class="api-features">
+        <div class="api-feat">
+          <div class="api-feat-icon">🔀</div>
+          <div>
+            <div class="api-feat-title">OpenAI-Compatible</div>
+            <div class="api-feat-desc">Format request & response sama persis dengan OpenAI API. Ganti endpoint doang, code lo langsung jalan.</div>
+          </div>
+        </div>
+        <div class="api-feat">
+          <div class="api-feat-icon">🆓</div>
+          <div>
+            <div class="api-feat-title">50 Request/hari Gratis</div>
+            <div class="api-feat-desc">Tier public_free langsung aktif tanpa perlu approval. Komunitas RedzFlow dapet unlimited.</div>
+          </div>
+        </div>
+        <div class="api-feat">
+          <div class="api-feat-icon">⚡</div>
+          <div>
+            <div class="api-feat-title">Smart Routing di API</div>
+            <div class="api-feat-desc">Routing engine yang sama dipakai di web juga aktif di API. Circuit breaker dan fallback berjalan otomatis.</div>
+          </div>
+        </div>
+        <div class="api-feat">
+          <div class="api-feat-icon">🔑</div>
+          <div>
+            <div class="api-feat-title">Key Format: rzfm-xxxx</div>
+            <div class="api-feat-desc">Generate, list, dan revoke key kapan saja dari Developer Portal. Gak perlu kontak admin.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIER -->
+<section id="tier" class="tier-section">
+  <div class="section-wrap">
+    <div class="fade-in">
+      <div class="section-tag">// PAKET & TIER</div>
+      <h2 class="section-title">Mulai gratis.<br><span>Scale sesuai kebutuhan.</span></h2>
+    </div>
+
+    <table class="tier-table fade-in">
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th>Chat/Hari</th>
+          <th>300B</th>
+          <th>590B</th>
+          <th>PRO</th>
+          <th>Harga</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tier-name tn-free">FREE</span></td>
+          <td>15</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">—</span></td>
+          <td><span class="tier-price">Gratis</span></td>
+        </tr>
+        <tr>
+          <td><span class="tier-name tn-saint">★ SAINT</span></td>
+          <td>100</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">—</span></td>
+          <td><span class="tier-price">Rp 5.000<span style="font-size:10px;color:var(--dim)">/bln</span></span></td>
+        </tr>
+        <tr>
+          <td><span class="tier-name tn-viscount">◆ VISCOUNT</span></td>
+          <td>500</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="tier-price">Rp 10.000<span style="font-size:10px;color:var(--dim)">/bln</span></span></td>
+        </tr>
+        <tr>
+          <td><span class="tier-name tn-admin">⚡ ADMIN</span></td>
+          <td>∞</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span style="font-size:11px;color:var(--muted);font-family:var(--fm)">internal</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section>
+  <div class="section-wrap">
+    <div class="fade-in">
+      <div class="section-tag">// ROADMAP</div>
+      <h2 class="section-title">Ini baru <span>permulaan.</span></h2>
+      <p class="section-sub">v3.1 udah selesai — tapi development terus jalan. Ini yang udah ada dan yang lagi dibangun.</p>
+    </div>
+
+    <div class="roadmap-grid fade-in">
+      <div class="roadmap-col">
+        <div class="roadmap-col-title done-title">✓ Sudah Live — v3.1</div>
+        <div class="roadmap-item ri-done"><span class="ri-icon">✓</span> Multi-model AI (300B / 590B / PRO)</div>
+        <div class="roadmap-item ri-done"><span class="ri-icon">✓</span> Smart routing + circuit breaker</div>
+        <div class="roadmap-item ri-done"><span class="ri-icon">✓</span> Groq + Gemini + OpenRouter</div>
+        <div class="roadmap-item ri-done"><span class="ri-icon">✓</span> File & image upload</div>
+        <div class="roadmap-item ri-done"><span class="ri-icon">✓</span> Deep thinking mode</div>
+        <div class="roadmap-item ri-done"><span class="ri-icon">✓</span> Streaming typewriter</div>
+        <div class="roadmap-item ri-done"><span class="ri-icon">✓</span> Markdown rendering lengkap</div>
+        <div class="roadmap-item ri-done"><span class="ri-icon">✓</span> Chat history & session management</div>
+        <div class="roadmap-item ri-done"><span class="ri-icon">✓</span> Tier system + daily limit</div>
+        <div class="roadmap-item ri-done"><span class="ri-icon">✓</span> Public API + developer portal</div>
+        <div class="roadmap-item ri-done"><span class="ri-icon">✓</span> Admin panel</div>
+      </div>
+
+      <div class="roadmap-col">
+        <div class="roadmap-col-title soon-title">⟳ Coming Soon</div>
+        <div class="roadmap-item ri-soon"><span class="ri-icon">○</span> Voice mode — STT + TTS full conversation</div>
+        <div class="roadmap-item ri-soon"><span class="ri-icon">○</span> RAG — dokumen jadi knowledge base personal</div>
+        <div class="roadmap-item ri-soon"><span class="ri-icon">○</span> Plugin system — extend dengan tools eksternal</div>
+        <div class="roadmap-item ri-soon"><span class="ri-icon">○</span> Workspace / Team — multi-member</div>
+        <div class="roadmap-item ri-soon"><span class="ri-icon">○</span> Analytics dashboard per user</div>
+        <div class="roadmap-item ri-soon"><span class="ri-icon">○</span> FlowMind Mobile App</div>
+        <div class="roadmap-item ri-soon"><span class="ri-icon">○</span> Public paid API tier</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-section">
+  <div class="quote-text">
+    "Ilmu mahal tapi gak harus<br>bayar mahal buat <span>belajar.</span>"
+  </div>
+  <div class="quote-author">— AzuyaRedz · RedzFlow · CFT 2026</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Flow<span>Mind</span></div>
+  <div class="footer-sub">AI Wrapper dari Indonesia · Built by RedzFlow</div>
+  <div class="footer-links">
+    <a href="https://flowmind.netlify.app">App</a>
+    <a href="https://flowmind.netlify.app/dev.html">API</a>
+    <a href="https://flowmind.netlify.app/paket.html">Paket</a>
+    <a href="https://github.com/redzflow">GitHub</a>
+  </div>
+  <div class="footer-copy">© 2026 RedzFlow · FLOWMIND_CFT_2026_v3.1</div>
+</footer>
+
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
+
